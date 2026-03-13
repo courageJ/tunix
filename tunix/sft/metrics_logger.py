@@ -29,6 +29,7 @@ class MetricsLoggerOptions:
   run_name: str = ""
   flush_every_n_steps: int = 100
   backend_factories: list[BackendFactory] | None = None
+  enable_otel: bool = False
 
   def create_backends(self) -> list[LoggingBackend]:
     """Factory method to create a fresh set of live backends."""
@@ -62,6 +63,14 @@ class MetricsLoggerOptions:
         )
       except ImportError:
         logging.info("WandbBackend skipped: 'wandb' library not installed.")
+    if self.enable_otel:
+      try:
+        from tunix.rl.otel_backend import OtelBackend
+        active_backends.append(OtelBackend())
+        logging.info("OtelBackend enabled.")
+      except ImportError as e:
+        logging.warning("OtelBackend could not be loaded: %s", e)
+
     return active_backends
 
 
